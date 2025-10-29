@@ -463,10 +463,20 @@ import { createContext, useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-const token = localStorage.getItem("adminToken");
+// const token = localStorage.getItem("adminToken");
 import { jwtDecode } from "jwt-decode";
-const decoded = jwtDecode(token);
-const adminEmail = decoded.departmentHeadEmail;
+
+let adminEmail = null;
+try {
+  const token = localStorage.getItem("adminToken");
+  if (token && typeof token === "string") {
+    const decoded = jwtDecode(token);
+    adminEmail =
+      decoded?.departmentHeadEmail || decoded?.districtHeadEmail || null;
+  }
+} catch (error) {
+  console.warn("⚠️ Invalid or missing token:", error.message);
+}
 
 export const adminContext = createContext();
 
